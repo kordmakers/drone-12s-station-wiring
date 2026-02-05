@@ -1,9 +1,12 @@
-# Drone 12S (6S + 6S) ↔ Station 6Sx2 Charging Wiring
+# Drone 12S (6S + 6S) with Station 6S x 2 Charging
 
-## Wiring Diagram
+## Concept Wiring Diagram
 
 ```mermaid
 flowchart LR
+  %% =====================
+  %% Batteries
+  %% =====================
   subgraph A["6S Battery A"]
     Aplus["A+"]
     Aminus["A-"]
@@ -14,22 +17,36 @@ flowchart LR
     Bminus["B-"]
   end
 
-  subgraph F["Flight Power (XT90)"]
-    XT90p["XT90 +"]
-    XT90m["XT90 -"]
-    LOAD["ESC / FC"]
+  %% =====================
+  %% Series Switch (Key)
+  %% =====================
+  K1["K1 : Series Link Relay / Switch"]
+
+  %% =====================
+  %% Drone Flight Input (12S)
+  %% =====================
+  subgraph F["Drone Power Input (12S)"]
+    VINp["12S +"]
+    VINm["12S -"]
+    FC["ESC / FC"]
   end
 
-  subgraph S["Station Charging"]
-    XT60L["XT60-L (6S A)"]
-    XT60R["XT60-R (6S B)"]
+  %% =====================
+  %% Station Charging Inputs (6S x2)
+  %% =====================
+  subgraph S["Drone Station Charging"]
+    CHGA["6S Charger A"]
+    CHGB["6S Charger B"]
   end
 
-  Aplus --> XT90p --> LOAD --> XT90m --> Bminus
-  Aminus -- "K1 (Series Link)" --- Bplus
+  %% ===== Flight Mode Wiring =====
+  Aplus --> VINp --> FC --> VINm --> Bminus
+  Aminus --> K1 --> Bplus
 
-  Aplus --> XT60L
-  Aminus --> XT60L
-  Bplus --> XT60R
-  Bminus --> XT60R
+  %% ===== Charging Mode Wiring =====
+  Aplus --> CHGA
+  Aminus --> CHGA
+
+  Bplus --> CHGB
+  Bminus --> CHGB
 ```
